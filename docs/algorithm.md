@@ -47,9 +47,6 @@ For each detector, the algorithm performs the following steps.
 Read waveforms
         │
         ▼
-Baseline subtraction
-        │
-        ▼
 Compute FFT
         │
         ▼
@@ -78,7 +75,7 @@ A statistical deviation metric is then computed for every waveform. Waveforms wh
 
 Normal detector waveforms exhibit relatively consistent spectral behavior. Although random noise introduces small variations, the overall frequency content remains stable.
 
-Noise bursts, however, contain large high-frequency components and significantly different spectral structure. These differences produce deviation values that are much larger than those observed for ordinary detector events, allowing the algorithm to distinguish the two populations reliably.
+Noise bursts, however, contain widely varying frequency components and significantly different spectral structure. These differences produce deviation values that are much larger than those observed for ordinary detector events, allowing the algorithm to distinguish the two populations reliably.
 
 ---
 
@@ -97,12 +94,12 @@ The primary disadvantage is computational cost.
 
 Every waveform requires
 
-* baseline subtraction,
 * FFT computation,
 * power spectrum calculation,
+* mean and standard deviation calculation,
 * comparison with the detector mean spectrum.
 
-FFT calculations dominate the runtime, making this approach significantly slower than methods operating directly in the time domain.
+Mean and standard deviation calculations dominate the runtime, making this approach significantly slower than methods operating directly in the time domain.
 
 ---
 
@@ -134,7 +131,7 @@ Scan ADC thresholds
 Calculate fraction retained
         │
         ▼
-Construct retention curve
+Calculate waveform Statistics
         │
         ▼
 Locate stable minimum
@@ -187,7 +184,7 @@ The retention curve naturally develops a plateau after the burst population disa
 
 Compared with the FFT filter, the Adaptive ADC method
 
-* avoids FFT calculations,
+* avoids mean and standard deviation calculations,
 * operates entirely in the time domain,
 * requires substantially less computation,
 * automatically adapts to detector response,
@@ -199,7 +196,7 @@ In testing, the Adaptive ADC filter demonstrated filtering performance comparabl
 
 ## Current Status
 
-Although the Adaptive ADC algorithm has become the preferred long-term filtering method, its present implementation encounters memory limitations on the experiment computer when processing production datasets.
+Although the Adaptive ADC algorithm has become the preferred long-term filtering method, its present implementation encounters memory limitations on the DAQ computer when processing production datasets.
 
 Because of this limitation, the Standard FFT filter remains the production implementation for routine near-time monitoring until the memory usage of the Adaptive ADC algorithm is optimized.
 
@@ -216,7 +213,7 @@ Both methods are therefore maintained within this repository.
 | Threshold         | User-defined       | Automatically determined |
 | FFT required      | Yes                | No                       |
 | Runtime           | Slower             | Faster                   |
-| Detector tuning   | Minimal            | None                     |
+| Detector tuning   | Minimal to none    | None                     |
 | Production status | Current production | Under development        |
 
 ---
@@ -260,11 +257,4 @@ These include
 * incorporation of additional waveform filtering techniques.
 
 The repository has been structured so that future filtering algorithms can be incorporated alongside the existing implementations while maintaining a common user interface.
-
 ---
-
-# Relationship to the Associated Publication
-
-This repository contains the software implementation of the filtering algorithms.
-
-The accompanying publication provides the scientific validation, performance comparisons, detector studies, and benchmarking results that motivated the development of these methods. Users interested in the mathematical development and experimental evaluation of the algorithms are encouraged to consult the associated paper.
