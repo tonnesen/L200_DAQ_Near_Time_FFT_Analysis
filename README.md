@@ -1,4 +1,5 @@
 # LEGEND Noise Burst Filter
+### Developed by Ben Tonnesen, University of North Carolina at Chapel Hill, Department of Physics and Astronomy- Experimental Nuclear and Astroparticle Physics (ENAP) group
 
 Python tools for identifying and filtering nonphysical waveform noise bursts in LEGEND L200 near-time waveform data. This repository contains two independent filtering methods:
 
@@ -17,7 +18,7 @@ This repository provides two methods for identifying and masking these waveforms
 
 | Method | Status | Speed | Notes |
 |---------|:------:|:----:|------|
-| **Standard FFT Filter** | ✅ Production | Slower | Robust and currently used for routine near-time analysis |
+| **Standard Deviation FFT Filter** | ✅ Production | Slower | Robust and currently used for routine near-time analysis |
 | **Adaptive ADC Filter** | ⚠ Development | Faster | Comparable performance with significantly reduced computation time, currently limited by memory usage on the experiment computer |
 
 ---
@@ -43,9 +44,12 @@ Required packages include
 numpy
 scipy
 matplotlib
-awkward
-lgdo
-pygama
+itertools
+cycler
+os
+re
+csv
+lh5
 ```
 
 Additional dependencies may already be available within the LEGEND software environment.
@@ -62,21 +66,13 @@ git clone https://github.com/<username>/<repository>.git
 cd <repository>
 ```
 
-Install the required packages
-
-```bash
-pip install -r requirements.txt
-```
-
 ---
 
 # Repository Structure
 
 ```
 README.md
-noise_burst_filter.py
-example.ipynb
-requirements.txt
+DAQ_FFTs+Noise_Filter.ipynb
 ```
 
 (The exact filenames may differ depending on the final organization of the repository.)
@@ -85,29 +81,7 @@ requirements.txt
 
 # Quick Start
 
-Import the filtering function
-
-```python
-from noise_burst_filter import filter_noise_bursts
-```
-
-Run the Standard FFT filter
-
-```python
-filter_noise_bursts(
-    files,
-    method="std_fft"
-)
-```
-
-Run the Adaptive ADC filter
-
-```python
-filter_noise_bursts(
-    files,
-    method="adaptive_adc"
-)
-```
+Simply push "Run All" for default parameters.
 
 ---
 
@@ -128,18 +102,14 @@ This method is currently the production filtering algorithm used for LEGEND near
 For each detector,
 
 1. Read waveform data.
-2. Remove the waveform baseline.
-3. Compute the FFT power spectrum.
-4. Calculate the detector's mean power spectrum.
-5. Compute a deviation metric for every waveform.
-6. Compare the deviation against a configurable threshold.
-7. Mask waveforms exceeding the threshold.
+2. Compute the FFT power spectrum.
+3. Calculate the detector's mean power spectrum.
+4. Compute a deviation metric for every waveform.
+5. Compare the deviation against a configurable threshold.
+6. Mask waveforms exceeding the threshold.
 
 ```
 Waveforms
-     │
-     ▼
-Baseline Removal
      │
      ▼
 FFT
@@ -173,7 +143,6 @@ Noise Burst Mask
 
 ### Limitations
 
-- FFT must be calculated for every waveform
 - Computationally expensive
 - Longer processing times for large datasets
 
@@ -183,7 +152,11 @@ Noise Burst Mask
 
 ```python
 filter_noise_bursts(
-    files,
+    lh5_file,
+    group,
+    field_mask = ["waveform", "channel"]
+    ch_list = channels_list, 
+    det_list = det_list,
     method="std_fft",
     sigma_threshold=25
 )
@@ -216,7 +189,7 @@ max(waveform) - min(waveform)
 
 3. Scan possible ADC thresholds.
 4. Calculate the percentage of waveforms retained.
-5. Identify the stable minimum in the retention curve.
+5. Identify the stable minimum using waveform statistics.
 6. Select the corresponding adaptive threshold.
 7. Mask waveforms above the threshold.
 
@@ -231,8 +204,8 @@ ADC Range
 Threshold Scan
      │
      ▼
-Retention Curve
-     │
+Waveform Statistics
+    |
      ▼
 Stable Minimum
      │
@@ -267,8 +240,12 @@ Noise Burst Mask
 
 ```python
 filter_noise_bursts(
-    files,
-    method="adaptive_adc"
+    lh5_file,
+    group,
+    field_mask = ["waveform", "channel"]
+    ch_list = channels_list, 
+    det_list = det_list,
+    method="Adaptive ADC"
 )
 ```
 
@@ -287,7 +264,7 @@ filter_noise_bursts(
 
 # Input
 
-The filtering routines expect LEGEND LH5 waveform files as input.
+The filtering routines expect LEGEND LH5 waveform files as input as well as the corresponding LH5 group, field mask, and appropriate channels and detectors to apply the mask to.
 
 Waveforms are processed detector-by-detector and grouped according to the selected configuration.
 
@@ -318,14 +295,8 @@ Maintaining both methods allows direct comparison between algorithms while ensur
 
 ---
 
-# Citation
-
-If this software contributes to published work, please cite the associated publication describing the development and validation of the filtering algorithms.
-
----
-
 # Acknowledgements
 
 This work was developed as part of the LEGEND collaboration.
 
-Special thanks to the members of the LEGEND collaboration whose discussions, feedback, and software infrastructure made this work possible.
+Special thanks to Himal Acharya for his guidence and support throughout the project.
