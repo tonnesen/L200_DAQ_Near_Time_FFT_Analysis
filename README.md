@@ -1,4 +1,4 @@
-# LEGEND Noise Burst Filter
+# LEGEND DAQ FFT Noise Filter
 ### Developed by Ben Tonnesen, University of North Carolina at Chapel Hill, Department of Physics and Astronomy- Experimental Nuclear and Astroparticle Physics (ENAP) group
 
 Python tools for identifying and filtering nonphysical waveform noise bursts in LEGEND L200 near-time waveform data. This repository contains two independent filtering methods:
